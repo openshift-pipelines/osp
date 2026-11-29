@@ -1,0 +1,9 @@
+[submodule "components/tektoncd-git-clone/upstream"]
+	path = components/tektoncd-git-clone/upstream
+	url = https://github.com/tektoncd-catalog/git-clone.git
+[submodule "components/tekton-caches/upstream"]
+	path = components/tekton-caches/upstream
+	url = https://github.com/openshift-pipelines/tekton-caches.git
+[submodule "components/syncer-service/upstream"]
+	path = components/syncer-service/upstream
+	url = https://github.com/openshift-pipelines/syncer-service.git

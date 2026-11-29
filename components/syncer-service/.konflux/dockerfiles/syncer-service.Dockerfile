@@ -1,0 +1,37 @@
+ARG GO_BUILDER=registry.redhat.io/ubi9/go-toolset:latest@sha256:23c7cb17e9c53a65f9ab01f2edf1a4e07c9a9dc2258ed63d69e06925e7cea381
+ARG UBI_RUNTIME=registry.redhat.io/ubi9/ubi-minimal-pqc:latest@sha256:5e9a0970f73f4800445c3ce0ca0d6b7ea1a8c620b81e735d16432db09d6787bc
+
+FROM $GO_BUILDER AS builder
+
+WORKDIR /go/src/github.com/openshift-pipelines/syncer-service
+COPY upstream .
+RUN set -e; for f in patches/*.patch; do echo ${f}; [[ -f ${f} ]] || continue; git apply ${f}; done
+ENV GODEBUG="http2server=0"
+ENV GOEXPERIMENT=strictfipsruntime
+RUN CGO_ENABLED=1 go build -ldflags="-X 'knative.dev/pkg/changeset.rev=$(cat /tmp/HEAD)'" -mod=vendor -tags disable_gcp,strictfipsruntime -v -o /tmp/workload-controller \
+    ./cmd/controller
+
+FROM $UBI_RUNTIME
+
+WORKDIR /
+
+# Copy the binary from builder stage
+COPY --from=builder /tmp/workload-controller /workload-controller
+
+LABEL \
+    com.redhat.component="openshift-pipelines-syncer-service-rhel9-container" \
+    cpe="cpe:/a:redhat:openshift_pipelines:1.25::el9" \
+    description="Red Hat OpenShift Pipelines syncer-service syncer-service" \
+    io.k8s.description="Red Hat OpenShift Pipelines syncer-service syncer-service" \
+    io.k8s.display-name="Red Hat OpenShift Pipelines syncer-service syncer-service" \
+    io.openshift.tags="tekton,openshift,syncer-service,syncer-service" \
+    maintainer="pipelines-extcomm@redhat.com" \
+    name="openshift-pipelines/pipelines-syncer-service-rhel9" \
+    summary="Red Hat OpenShift Pipelines syncer-service syncer-service" \
+    version="v1.25.0"
+
+RUN microdnf install -y shadow-utils && \
+    groupadd -r -g 65532 nonroot && useradd --no-log-init -r -u 65532 -g nonroot nonroot
+USER 65532
+
+ENTRYPOINT ["/workload-controller"]

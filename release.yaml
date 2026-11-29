@@ -1,0 +1,16 @@
+# OpenShift Pipelines 1.25 (pilot).
+# Upstream repository and branch per component. The pinned commit is the
+# submodule in components/<name>/upstream (and components/<name>/head).
+version: "1.25"
+release-tag: 1.25.0
+code-freeze: false
+components:
+  syncer-service:
+    upstream: openshift-pipelines/syncer-service
+    branch: release-v0.1.x
+  tekton-caches:
+    upstream: openshift-pipelines/tekton-caches
+    branch: release-v0.4.x
+  tektoncd-git-clone:
+    upstream: tektoncd-catalog/git-clone
+    branch: main
