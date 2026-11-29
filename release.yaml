@@ -1,16 +1,67 @@
 # OpenShift Pipelines 1.25 (pilot).
-# Upstream repository and branch per component. The pinned commit is the
-# submodule in components/<name>/upstream (and components/<name>/head).
+# Upstream repository and branch per component. The pinned commits are the
+# submodules under components/<name>/ (and components/<name>/head).
 version: "1.25"
 release-tag: 1.25.0
 code-freeze: false
 components:
+  console-plugin:
+    upstream: openshift-pipelines/console-plugin
+    branch: release-v1.25.x
+  console-plugin-pf5:
+    upstream: openshift-pipelines/console-plugin
+    branch: release-v1.22.x
+  manual-approval-gate:
+    upstream: openshift-pipelines/manual-approval-gate
+    branch: release-v0.9.3
+  multicluster-proxy-aae:
+    upstream: openshift-pipelines/multicluster-proxy-aae
+    branch: release-v0.1.x
+  opc:
+    upstream: openshift-pipelines/opc
+    branch: release-v1.25.x
+  operator:
+    upstream: tektoncd/operator
+    branch: release-v0.82.x
+  pipelines-as-code:
+    upstream: tektoncd/pipelines-as-code
+    branch: release-v0.54.x
+  pipelines-multikueue-plugin:
+    upstream: openshift-pipelines/pipelines-multikueue-plugin
+    branch: release-v0.1.x
+  serve-tkn-cli:
+    sources:
+      - {path: sources/cli, upstream: tektoncd/cli, branch: release-v0.47.x}
+      - {path: sources/opc, upstream: openshift-pipelines/opc, branch: release-v1.25.x}
+      - {path: sources/pac, upstream: tektoncd/pipelines-as-code, branch: release-v0.54.x}
   syncer-service:
     upstream: openshift-pipelines/syncer-service
     branch: release-v0.1.x
   tekton-caches:
     upstream: openshift-pipelines/tekton-caches
     branch: release-v0.4.x
+  tekton-kueue:
+    upstream: tektoncd/tekton-kueue
+    branch: release-v0.4.x
+  tektoncd-chains:
+    upstream: tektoncd/chains
+    branch: release-v0.30.x
+  tektoncd-cli:
+    sources:
+      - {path: upstream, upstream: tektoncd/cli, branch: release-v0.47.x}
+      - {path: sources/pac, upstream: openshift-pipelines/pipelines-as-code, branch: release-v0.54.x}
   tektoncd-git-clone:
     upstream: tektoncd-catalog/git-clone
     branch: main
+  tektoncd-pipeline:
+    upstream: tektoncd/pipeline
+    branch: release-v1.18.x
+  tektoncd-pruner:
+    upstream: tektoncd/pruner
+    branch: release-v0.4.x
+  tektoncd-results:
+    upstream: tektoncd/results
+    branch: release-v0.21.x
+  tektoncd-triggers:
+    upstream: tektoncd/triggers
+    branch: release-v0.38.x

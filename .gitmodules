@@ -7,3 +7,63 @@
 [submodule "components/syncer-service/upstream"]
 	path = components/syncer-service/upstream
 	url = https://github.com/openshift-pipelines/syncer-service.git
+[submodule "components/console-plugin/upstream"]
+	path = components/console-plugin/upstream
+	url = https://github.com/openshift-pipelines/console-plugin.git
+[submodule "components/console-plugin-pf5/upstream"]
+	path = components/console-plugin-pf5/upstream
+	url = https://github.com/openshift-pipelines/console-plugin.git
+[submodule "components/manual-approval-gate/upstream"]
+	path = components/manual-approval-gate/upstream
+	url = https://github.com/openshift-pipelines/manual-approval-gate.git
+[submodule "components/multicluster-proxy-aae/upstream"]
+	path = components/multicluster-proxy-aae/upstream
+	url = https://github.com/openshift-pipelines/multicluster-proxy-aae.git
+[submodule "components/opc/upstream"]
+	path = components/opc/upstream
+	url = https://github.com/openshift-pipelines/opc.git
+[submodule "components/operator/upstream"]
+	path = components/operator/upstream
+	url = https://github.com/tektoncd/operator.git
+[submodule "components/pipelines-as-code/upstream"]
+	path = components/pipelines-as-code/upstream
+	url = https://github.com/tektoncd/pipelines-as-code.git
+[submodule "components/pipelines-multikueue-plugin/upstream"]
+	path = components/pipelines-multikueue-plugin/upstream
+	url = https://github.com/openshift-pipelines/pipelines-multikueue-plugin.git
+[submodule "components/serve-tkn-cli/sources/cli"]
+	path = components/serve-tkn-cli/sources/cli
+	url = https://github.com/tektoncd/cli.git
+[submodule "components/serve-tkn-cli/sources/opc"]
+	path = components/serve-tkn-cli/sources/opc
+	url = https://github.com/openshift-pipelines/opc.git
+[submodule "components/serve-tkn-cli/sources/pac"]
+	path = components/serve-tkn-cli/sources/pac
+	url = https://github.com/tektoncd/pipelines-as-code.git
+[submodule "components/tekton-kueue/upstream"]
+	path = components/tekton-kueue/upstream
+	url = https://github.com/tektoncd/tekton-kueue.git
+[submodule "components/tektoncd-chains/upstream"]
+	path = components/tektoncd-chains/upstream
+	url = https://github.com/tektoncd/chains.git
+[submodule "components/tektoncd-cli/upstream"]
+	path = components/tektoncd-cli/upstream
+	url = https://github.com/tektoncd/cli.git
+[submodule "components/tektoncd-cli/sources/pac"]
+	path = components/tektoncd-cli/sources/pac
+	url = https://github.com/openshift-pipelines/pipelines-as-code.git
+[submodule "components/tektoncd-pipeline/upstream"]
+	path = components/tektoncd-pipeline/upstream
+	url = https://github.com/tektoncd/pipeline.git
+[submodule "components/tektoncd-pipeline/dependencies/tini"]
+	path = components/tektoncd-pipeline/dependencies/tini
+	url = https://github.com/krallin/tini.git
+[submodule "components/tektoncd-pruner/upstream"]
+	path = components/tektoncd-pruner/upstream
+	url = https://github.com/tektoncd/pruner.git
+[submodule "components/tektoncd-results/upstream"]
+	path = components/tektoncd-results/upstream
+	url = https://github.com/tektoncd/results.git
+[submodule "components/tektoncd-triggers/upstream"]
+	path = components/tektoncd-triggers/upstream
+	url = https://github.com/tektoncd/triggers.git

@@ -1,0 +1,15 @@
+contentOrigin:
+  repofiles:
+    - ./ubi.repo 
+packages:
+  - cmake
+  - gcc
+  - git
+  - git-lfs
+  - glibc-devel
+arches:
+  # The list of architectures
+  - aarch64
+  - x86_64
+  - ppc64le
+  - s390x
