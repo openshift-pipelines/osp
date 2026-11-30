@@ -7,11 +7,13 @@
 #   - head = 68749f1f06da74f5da5b46cb0e2227915bedd5c1
 #   - upstream submodule = https://github.com/openshift-pipelines/tekton-caches.git
 #
-# UNRESOLVED (see ../README.md "What this does NOT resolve"): the real
-# opentelemetry-collector.yml's source repo IS the build context. Here the
-# build context must be components/tekton-caches/, a subdirectory of this
-# repository, because cache.Dockerfile does `COPY upstream .`. There is no
-# field below asserted to solve that — it is left as the open question.
+# Build context: cache.Dockerfile does `COPY upstream .`, so the context
+# must be components/tekton-caches/, not the repo root. content.source.path
+# below scopes it — the real precedent is openshift-eng/ocp-build-data branch
+# openshift-4.19, images/ptp-operator-must-gather.yml, which uses the same
+# field the same way to build from a subdirectory of a shared repo. Verified
+# in doozer source: doozerlib/source_resolver.py, content.source.path is
+# joined onto the checkout dir before the build runs.
 
 content:
   source:
@@ -24,6 +26,7 @@ content:
       web: https://github.com/openshift-pipelines/osp
     # Real doozer field: path to the Dockerfile, relative to the repo root.
     dockerfile: components/tekton-caches/.konflux/dockerfiles/cache.Dockerfile
+    path: components/tekton-caches
 
 distgit:
   # PLACEHOLDER branch convention — rhosdt uses rhaos-{MAJOR}.{MINOR}-rhel-9;

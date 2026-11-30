@@ -40,10 +40,13 @@ commits to closing it.
 
 - **Bundled sources.** `tektoncd-cli` (bundles `tkn-pac` via `sources/pac`)
   and `serve-tkn-cli` (bundles `sources/cli`, `sources/opc`, `sources/pac`)
-  have more than one upstream feeding one image. Doozer supports multiple
-  content sources per image, but nothing in `ocp-build-data` today models a
-  component shaped like this for any product — it would need a worked
-  example before the rest could follow it.
+  have more than one upstream feeding one image. Doozer's single-source
+  model still applies if these are submodules of one content source repo
+  (they are, here) and `content.source.pkg_managers: [git-submodule]`
+  resolves nested submodules during prefetch — but no production
+  `ocp-build-data` image was found using `git-submodule` this way, so this
+  is a plausible answer, not a confirmed one. See
+  `experiments/ocp-build-data/README.md`.
 - **Release cadence.** This repository's branches (`release-v1.25.x`, …) are
   not OCP y-stream versions. ART supports that already (`rhosdt-x.y` is the
   existing precedent), but it means a new ART group, not reuse of an OCP
@@ -54,22 +57,24 @@ commits to closing it.
   organizational dependency on the ART team's process and calendar, not only
   a config format change.
 
-## First step — done, as a sample
+## First step — done, for every component
 
-[`experiments/ocp-build-data/`](../experiments/ocp-build-data/) hand-writes a
-full `group.yml` / `streams.yml` / `images/tekton-caches.yml`, modeled field
-for field on a real ART group (`openshift-eng/ocp-build-data`, branch
-`rhosdt-0.163`), pointed at this repository's `components/tekton-caches` on
-`release-v1.25.x`. Not generated, not validated by
-`ocp-build-data-validator`, not submitted anywhere — a sample to check the
-schema fits before modeling the harder, bundled components.
+[`experiments/ocp-build-data/`](../experiments/ocp-build-data/) has a
+`group.yml`, `streams.yml`, and 40 `images/*.yml` files — one per Dockerfile
+across all 19 components on `release-v1.25.x` — modeled field for field on
+two real ART groups (`openshift-eng/ocp-build-data` branches `rhosdt-0.163`
+and `openshift-4.19`). Not submitted anywhere, not validated by
+`ocp-build-data-validator`, no build run.
 
-It mostly fits. One real gap found: every existing ART image config assumes
-the whole source repository is the build context; this repository needs the
-build context to be one component's subdirectory (`cache.Dockerfile` does
-`COPY upstream .`, relative to `components/tekton-caches/`). See that
-directory's README for the exact field-by-field mapping and what remains
-open.
+It fits. The build-context question (every Dockerfile here does `COPY
+upstream .` relative to its own component subdirectory, not the repo root)
+is resolved: `content.source.path` is a real doozer field with a real
+production precedent (`images/ptp-operator-must-gather.yml` in the
+`openshift-4.19` group builds from a subdirectory of a shared repo the same
+way). The one remaining open item is the two bundled-source components
+(`tektoncd-cli`, `serve-tkn-cli`) — `content.source.pkg_managers:
+[git-submodule]` is the plausible fix but has no confirmed production
+precedent. See that directory's README for the full breakdown.
 
 ## Open questions
 

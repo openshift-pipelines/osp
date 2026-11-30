@@ -1,0 +1,44 @@
+# SAMPLE — illustrative only, not a real ART image config. See ../README.md.
+#
+# Modeled on experiments/ocp-build-data/images/tekton-caches.yml, against
+# components/tektoncd-results/.konflux/dockerfiles/watcher.Dockerfile on release-v1.25.x.
+# content.source.path scopes the build context to components/tektoncd-results/, per
+# the real precedent in openshift-eng/ocp-build-data (branch openshift-4.19,
+# images/ptp-operator-must-gather.yml uses the same field the same way).
+
+content:
+  source:
+    git:
+      branch:
+        target: release-v1.25.x
+      url: git@github.com:openshift-pipelines/osp.git
+      web: https://github.com/openshift-pipelines/osp
+    dockerfile: components/tektoncd-results/.konflux/dockerfiles/watcher.Dockerfile
+    path: components/tektoncd-results
+
+distgit:
+  # PLACEHOLDER branch convention — needs ART input, see group.yml.
+  branch: pipelines-{MAJOR}.{MINOR}-rhel-9
+  component: openshift-pipelines-results-watcher-rhel9-container
+
+delivery:
+  delivery_repo_names:
+  - openshift-pipelines/pipelines-results-watcher-rhel9
+
+enabled_repos:
+- rhel-9-baseos-rpms
+- rhel-9-appstream-rpms
+
+for_release: true
+
+from:
+  builder:
+  - stream: rhel9-go-toolset
+  stream: rhel9-ubi-minimal-pqc
+
+name: openshift-pipelines/pipelines-results-watcher-rhel9
+name_in_bundle: pipelines-results-watcher-rhel9
+
+# PLACEHOLDER — needs real owners.
+owners:
+- FIXME@redhat.com
