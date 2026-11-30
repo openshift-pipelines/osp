@@ -44,6 +44,50 @@ product release (not per OCP release), `MAJOR`/`MINOR` vars pin which OCP
 base images that release builds against, every operand/plugin/sidecar is its
 own `images/*.yml` pointed at its own repo, `doozer` handles rebase/build the
 same way it does for core OCP, `elliott` handles advisories/CVE the same way.
+
+**Repo topology, checked across all five groups:** separate downstream repo
+per upstream project, overwhelmingly.
+
+| Group | Images | Unique repos | Pattern |
+|---|---|---|---|
+| `oadp-1.6` | 19 | 19 | pure 1:1 |
+| `quay-5.1` | 8 | 8 | pure 1:1 |
+| `logging-6.8` | 9 | 9 | pure 1:1 |
+| `rhosdt-0.163` | 3 | 2 | operator + target-allocator share 1 repo |
+| `acm-5.0` | 48 | 42 | mostly 1:1, 2 repos produce several images each |
+
+Where one repo does produce multiple images (ACM's
+`stolostron-multicluster-observability-operator` → 5 images,
+`stolostron-prometheus-operator` → 2; rhosdt's operator + target-allocator),
+it is always a different `dockerfile:` in the same repo root — never
+`content.source.path`:
+
+```yaml
+# endpoint-monitoring-operator.yml
+dockerfile: operators/endpointmetrics/Containerfile.operator
+url: .../stolostron-multicluster-observability-operator.git
+
+# grafana-dashboard-loader.yml — same repo, different Dockerfile, no path:
+dockerfile: loaders/dashboards/Containerfile.operator
+url: .../stolostron-multicluster-observability-operator.git
+```
+
+Each Dockerfile's `COPY` instructions use full paths from repo root — no
+subdirectory-scoped context needed, because it is one upstream project that
+naturally ships several containers from one codebase, not several
+independent projects assembled into one repo.
+
+**This sharpens the osp risk assessment above.** Across all ~87 images in
+these five groups, nothing replicates osp's actual shape — submodule-pinning
+N independently-versioned, independently-released upstream projects into one
+repo and building each from its pinned subdirectory. The two closest
+mechanisms solve different problems: `content.source.path`
+(`ptp-operator-must-gather`) scopes into one project's *own* subdirectory,
+not a submodule; the shared-repo-multiple-dockerfiles pattern above is one
+project's natural multi-container layout, not an aggregation of separate
+projects. osp's monorepo-via-submodules pattern has no true precedent in
+ART's existing portfolio — stronger than "low precedent," which is what the
+`content.source.pkg_managers: git-submodule` discussion above understated.
 From ART's side, an operator product is not a different workflow from core
 OCP — it is the same workflow under a product-named group instead of a
 `openshift-4.y` group. This is the strongest evidence that migrating
