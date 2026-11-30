@@ -1,0 +1,14 @@
+# SAMPLE — illustrative only. See ../README.md.
+#
+# The two builder/runtime images components/tekton-caches/.konflux/dockerfiles/
+# cache.Dockerfile already pins by digest on release-v1.25.x:
+#   ARG GO_BUILDER=registry.redhat.io/ubi9/go-toolset:latest@sha256:23c7cb1...
+#   ARG UBI_RUNTIME=registry.redhat.io/ubi9/ubi-minimal-pqc:latest@sha256:5e9a097...
+# named as doozer streams, same shape as rhosdt-0.163's streams.yml
+# (rhel-9-golang, rhel9-micro, rhel9-ubi entries).
+
+rhel9-go-toolset:
+  image: registry.redhat.io/ubi9/go-toolset:latest
+
+rhel9-ubi-minimal-pqc:
+  image: registry.redhat.io/ubi9/ubi-minimal-pqc:latest

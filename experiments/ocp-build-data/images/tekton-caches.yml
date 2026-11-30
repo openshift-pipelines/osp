@@ -1,0 +1,57 @@
+# SAMPLE — illustrative only, not a real ART image config. See ../../README.md.
+#
+# Modeled field-for-field on openshift-eng/ocp-build-data
+# images/opentelemetry-collector.yml (branch rhosdt-0.163), against this
+# repository's components/tekton-caches on release-v1.25.x:
+#   - .konflux/dockerfiles/cache.Dockerfile
+#   - head = 68749f1f06da74f5da5b46cb0e2227915bedd5c1
+#   - upstream submodule = https://github.com/openshift-pipelines/tekton-caches.git
+#
+# UNRESOLVED (see ../README.md "What this does NOT resolve"): the real
+# opentelemetry-collector.yml's source repo IS the build context. Here the
+# build context must be components/tekton-caches/, a subdirectory of this
+# repository, because cache.Dockerfile does `COPY upstream .`. There is no
+# field below asserted to solve that — it is left as the open question.
+
+content:
+  source:
+    git:
+      # Points at this repository, not at openshift-pipelines/tekton-caches
+      # directly — the submodule pin (upstream/, head) already lives here.
+      branch:
+        target: release-v1.25.x
+      url: git@github.com:openshift-pipelines/osp.git
+      web: https://github.com/openshift-pipelines/osp
+    # Real doozer field: path to the Dockerfile, relative to the repo root.
+    dockerfile: components/tekton-caches/.konflux/dockerfiles/cache.Dockerfile
+
+distgit:
+  # PLACEHOLDER branch convention — rhosdt uses rhaos-{MAJOR}.{MINOR}-rhel-9;
+  # Pipelines has no equivalent precedent today, needs ART input.
+  branch: pipelines-{MAJOR}.{MINOR}-rhel-9
+  # Taken directly from cache.Dockerfile's com.redhat.component label.
+  component: openshift-pipelines-cache-rhel9-container
+
+delivery:
+  # Taken directly from cache.Dockerfile's name= label
+  # (name="openshift-pipelines/pipelines-cache-rhel9").
+  delivery_repo_names:
+  - openshift-pipelines/pipelines-cache-rhel9
+
+enabled_repos:
+- rhel-9-baseos-rpms
+- rhel-9-appstream-rpms
+
+for_release: true
+
+from:
+  builder:
+  - stream: rhel9-go-toolset
+  stream: rhel9-ubi-minimal-pqc
+
+name: openshift-pipelines/pipelines-cache-rhel9
+name_in_bundle: pipelines-cache-rhel9
+
+# PLACEHOLDER — needs real owners, same gap as group.yml's mr_approvers.
+owners:
+- FIXME@redhat.com
