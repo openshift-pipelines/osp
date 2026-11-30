@@ -75,7 +75,11 @@ documented doozer/Cachi2 package manager that should fetch all of a repo's
 submodules during prefetch — but no production `ocp-build-data` image using
 `git-submodule` as a pkg_manager was found while checking the `openshift-4.19`
 and `rhosdt-0.163` groups. Treat this as a plausible, unverified answer, not
-a confirmed one.
+a confirmed one. Not an osp-specific problem, though: the real production
+repos `openshift-pipelines/serve-tkn-cli` and `openshift-pipelines/tektoncd-cli`
+already carry the identical submodules today, independent of osp — this risk
+is the same regardless of which repository architecture ART ends up pointed
+at.
 
 **Everything else about running this.** No `doozer images:rebase`, no build,
 no distgit, no Brew/Konflux execution. Doing that requires Red Hat internal

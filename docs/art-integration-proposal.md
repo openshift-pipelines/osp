@@ -21,6 +21,34 @@ This document maps this repository's structures onto that model, so the gap
 between "monorepo pilot" and "ART-tracked product" is visible before anyone
 commits to closing it.
 
+## Precedent: other Red Hat operator teams already on ART
+
+Checked `openshift-eng/ocp-build-data` branches directly. OTel is not a
+special case — several layered-product operator teams use the identical
+pattern (own `ocp-build-data` group, keyed to the product's own version, not
+the OCP y-stream; `images/<operand>.yml` per container; Konflux/Cachi2
+hermetic builds; `releases.yml`; `streams.yml`):
+
+- `oadp-1.6` (OADP backup/restore operator) — `group.yml`: `name: oadp-1.6`,
+  `csv_namespace: oadp`, `product: oadp`, `version: 1.6.2`, 18 `images/*.yml`
+  (operator plus one per Velero plugin: AWS, GCP, Azure, legacy-aws, KubeVirt
+  datamover/plugin, must-gather, CLI binaries, …).
+- `logging-6.8` (cluster-logging operator)
+- `acm-2.17` / `acm-5.0` (Advanced Cluster Management — many operators in one
+  group)
+- `quay-3.19` / `quay-5.1` (Quay operator)
+- `rhosdt-0.163` (Red Hat build of OpenTelemetry, already used above)
+
+How they manage it, generalized from these: one `ocp-build-data` group per
+product release (not per OCP release), `MAJOR`/`MINOR` vars pin which OCP
+base images that release builds against, every operand/plugin/sidecar is its
+own `images/*.yml` pointed at its own repo, `doozer` handles rebase/build the
+same way it does for core OCP, `elliott` handles advisories/CVE the same way.
+From ART's side, an operator product is not a different workflow from core
+OCP — it is the same workflow under a product-named group instead of a
+`openshift-4.y` group. This is the strongest evidence that migrating
+Pipelines onto this model is a known, repeatable pattern, not a novel one.
+
 ## Mapping
 
 | This repository | ART equivalent | Notes |
@@ -45,7 +73,11 @@ commits to closing it.
   (they are, here) and `content.source.pkg_managers: [git-submodule]`
   resolves nested submodules during prefetch — but no production
   `ocp-build-data` image was found using `git-submodule` this way, so this
-  is a plausible answer, not a confirmed one. See
+  is a plausible answer, not a confirmed one. **Not osp-specific** — checked
+  the real production repos (`openshift-pipelines/serve-tkn-cli`,
+  `openshift-pipelines/tektoncd-cli` on `release-v1.25.x`): both already
+  carry the exact same submodules today, outside osp entirely. This risk is
+  identical whichever repository architecture ART points at. See
   `experiments/ocp-build-data/README.md`.
 - **Release cadence.** This repository's branches (`release-v1.25.x`, …) are
   not OCP y-stream versions. ART supports that already (`rhosdt-x.y` is the
@@ -76,6 +108,40 @@ way). The one remaining open item is the two bundled-source components
 [git-submodule]` is the plausible fix but has no confirmed production
 precedent. See that directory's README for the full breakdown.
 
+## osp vs. today's per-component repos as the ART migration target
+
+Two different repositories could be the thing `ocp-build-data` points at:
+this one (osp), or the ~19 per-component repos (`p12n-tekton-caches`,
+`openshift-pipelines/operator`, …) hack drives today. They are not equally
+good targets.
+
+| | osp (this repo) | today's per-component repos |
+|---|---|---|
+| `content.source.path` needed | yes, every component | no — repo root is already the build context |
+| Bundled-submodule risk (`tektoncd-cli`, `serve-tkn-cli`) | present | present, identically — not an osp difference (see above) |
+| Per-component `pathChanged()` / build-concurrency scoping | unproven — one merge can touch many components in one repo; osp's own `docs/problems.md` leaves this open | not needed — one repo per component, no scoping required. `config/downstream/repos/serve-tkn-cli.yaml`'s `watched-sources: '"***".pathChanged()'` proves the mechanism works today, but only at whole-repo scope |
+| Production status | pilot — Konflux App access, real builds, sync workflow, operator hooks all still open per this repo's README | in production today |
+
+Two real risks remain specific to osp: the `pathChanged()`/build-concurrency
+question, and building on an unfinished pilot. Both are Tekton/Pipelines-as-code
+internals, not generic ART/doozer unknowns.
+
+**Who is doing the migration changes the answer.** The Pipelines team owns
+Pipelines-as-code — the tool the open `pathChanged()` question is about. They
+can test, patch, or route around it directly. A team without that ownership
+(a non-Tekton platform/release-engineering team taking this on) cannot
+self-serve that risk no matter how well they know doozer.
+
+- **Pipelines team doing this themselves:** targeting osp is reasonable. They
+  already have reasons to finish osp independent of ART
+  (`docs/problems.md` #1–#9), they can resolve the one real open risk
+  themselves, and building `ocp-build-data` config once against osp avoids
+  redoing it later when osp replaces the per-component repos anyway.
+- **A team without Pipelines-as-code ownership doing this:** target today's
+  per-component repos instead. Matches ART's own long-standing one-repo-per-image
+  pattern exactly, introduces no open Tekton-internals question, and doesn't
+  depend on an unfinished pilot.
+
 ## Open questions
 
 - Who owns an `ocp-build-data` group for Pipelines, if one is created — the
@@ -87,3 +153,5 @@ precedent. See that directory's README for the full breakdown.
   tracking (register already-built images in `ocp-build-data` for `elliott`
   to attach to advisories) are different amounts of work — which one is the
   actual goal?
+- Is the team doing this migration the same team that owns Pipelines-as-code?
+  The recommendation above depends on that answer.
