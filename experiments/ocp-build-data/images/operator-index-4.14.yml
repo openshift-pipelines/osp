@@ -1,0 +1,42 @@
+# SAMPLE — illustrative only, not a real ART image config. See ../README.md.
+#
+# Modeled on experiments/ocp-build-data/images/tekton-caches.yml, against
+# components/operator/.konflux/dockerfiles/index-4.14.Dockerfile on release-v1.25.x.
+# content.source.path scopes the build context to components/operator/, per
+# the real precedent in openshift-eng/ocp-build-data (branch openshift-4.19,
+# images/ptp-operator-must-gather.yml uses the same field the same way).
+
+content:
+  source:
+    git:
+      branch:
+        target: release-v1.25.x
+      url: git@github.com:openshift-pipelines/osp.git
+      web: https://github.com/openshift-pipelines/osp
+    dockerfile: components/operator/.konflux/dockerfiles/index-4.14.Dockerfile
+    path: components/operator
+
+distgit:
+  # PLACEHOLDER branch convention — needs ART input, see group.yml.
+  branch: pipelines-{MAJOR}.{MINOR}-rhel-9
+  component: openshift-pipelines-index-4.14-container
+
+delivery:
+  delivery_repo_names:
+  - openshift-pipelines/pipelines-index-4.14
+
+enabled_repos:
+- rhel-9-baseos-rpms
+- rhel-9-appstream-rpms
+
+for_release: true
+
+from:
+  image: registry.redhat.io/openshift4/ose-operator-registry:v4.14  # literal pullspec, doozer won't CVE-bump this
+
+name: openshift-pipelines/pipelines-index-4.14
+name_in_bundle: pipelines-index-4.14
+
+# PLACEHOLDER — needs real owners.
+owners:
+- FIXME@redhat.com

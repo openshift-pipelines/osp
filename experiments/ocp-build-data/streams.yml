@@ -1,0 +1,36 @@
+# SAMPLE — illustrative only. See ../README.md.
+#
+# Every builder/runtime image used across components/*/.konflux/dockerfiles/
+# on release-v1.25.x, named as doozer streams, same shape as rhosdt-0.163's
+# streams.yml (rhel-9-golang, rhel9-micro, rhel9-ubi entries). The two
+# registry hosts seen in these Dockerfiles (registry.redhat.io and
+# registry.access.redhat.com) are treated as the same stream when the image
+# path and tag match — same content, different host.
+#
+# Not covered here: the operator's index-*.Dockerfile files use a distinct,
+# OCP-version-pinned base per file (e.g. ose-operator-registry:v4.14,
+# :v4.16, ... :v5.0) and the bundle's final stage is `FROM scratch`. Neither
+# fits a reusable named stream — see images/operator-index-4.14.yml and
+# images/operator-bundle.yml, which use `from.image` (a literal pullspec)
+# or no final base at all, instead of `from.stream`.
+
+rhel9-go-toolset:
+  image: registry.redhat.io/ubi9/go-toolset:latest
+
+rhel9-ubi-minimal-pqc:
+  image: registry.redhat.io/ubi9/ubi-minimal-pqc:latest
+
+rhel9-ubi-minimal:
+  image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+
+rhel9-nodejs-22:
+  image: registry.access.redhat.com/ubi9/nodejs-22:latest
+
+rhel9-nodejs-24:
+  image: registry.access.redhat.com/ubi9/nodejs-24:latest
+
+rhel9-nginx-124:
+  image: registry.access.redhat.com/ubi9/nginx-124:latest
+
+rhel9-httpd-24:
+  image: registry.redhat.io/rhel9/httpd-24:latest

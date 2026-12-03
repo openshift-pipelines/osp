@@ -1,0 +1,54 @@
+# SAMPLE — illustrative only, not a real ART image config. See ../README.md.
+#
+# Modeled on experiments/ocp-build-data/images/tekton-caches.yml, against
+# components/serve-tkn-cli/.konflux/dockerfiles/serve-tkn-cli.Dockerfile on release-v1.25.x.
+# content.source.path scopes the build context to components/serve-tkn-cli/, per
+# the real precedent in openshift-eng/ocp-build-data (branch openshift-4.19,
+# images/ptp-operator-must-gather.yml uses the same field the same way).
+#
+# UNVERIFIED: this component also bundles extra submodules beyond
+# upstream/ (sources/cli, sources/opc, sources/pac). content.source.pkg_managers:
+# [git-submodule] is a documented doozer/Cachi2 pkg manager that should
+# fetch all of a repo's submodules during prefetch, which would cover
+# these — but no production ocp-build-data image was found using
+# git-submodule as a pkg_manager during this investigation (checked
+# openshift-4.19 and rhosdt-0.163). Left as pkg_managers below, unverified.
+
+content:
+  source:
+    git:
+      branch:
+        target: release-v1.25.x
+      url: git@github.com:openshift-pipelines/osp.git
+      web: https://github.com/openshift-pipelines/osp
+    dockerfile: components/serve-tkn-cli/.konflux/dockerfiles/serve-tkn-cli.Dockerfile
+    path: components/serve-tkn-cli
+    pkg_managers:
+    - git-submodule
+
+distgit:
+  # PLACEHOLDER branch convention — needs ART input, see group.yml.
+  branch: pipelines-{MAJOR}.{MINOR}-rhel-9
+  component: openshift-pipelines-serve-tkn-cli-rhel9-container
+
+delivery:
+  delivery_repo_names:
+  - openshift-pipelines/pipelines-serve-tkn-cli-rhel9
+
+enabled_repos:
+- rhel-9-baseos-rpms
+- rhel-9-appstream-rpms
+
+for_release: true
+
+from:
+  builder:
+  - stream: rhel9-go-toolset
+  stream: rhel9-httpd-24
+
+name: openshift-pipelines/pipelines-serve-tkn-cli-rhel9
+name_in_bundle: pipelines-serve-tkn-cli-rhel9
+
+# PLACEHOLDER — needs real owners.
+owners:
+- FIXME@redhat.com
