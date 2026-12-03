@@ -1,7 +1,18 @@
 # Sample ocp-build-data config (proof of concept, not wired to ART)
 
-These files are hand-written/generated samples, not validated by
-`ocp-build-data-validator`, and not submitted to `openshift-eng/ocp-build-data`.
+These files are hand-written/generated samples, not submitted to
+`openshift-eng/ocp-build-data`. They are schema-checked: PyPI's
+`rh-ocp-build-data-validator` package is unusable as-is — its metadata
+hard-pins ~35 exact 2020-era dependency versions (`cffi==1.14.0`,
+`pygit2==1.6.*`, `cryptography==2.9.2`, ...) that fail to build from source
+on a modern system, with no available wheels. Pulled the real
+`image_config.schema.json` and its supporting schemas straight from
+`art-tools/ocp-build-data-validator/validator/json_schemas/` and
+re-implemented its `validate()` check (schema validation,
+`delivery.delivery_repo_names` requirement, `url_pull` rejection,
+`from.member`/`dependents` resolution) with a current `jsonschema` install.
+All 40 files here pass, 0 errors.
+
 They exist to answer one question from
 [../../docs/art-integration-proposal.md](../../docs/art-integration-proposal.md):
 does doozer's image-config schema fit this repository's layout, across every

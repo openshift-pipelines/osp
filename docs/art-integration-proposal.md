@@ -134,8 +134,13 @@ known, repeatable pattern.
 `group.yml`, `streams.yml`, and 40 `images/*.yml` files — one per Dockerfile
 across all 19 components on `release-v1.25.x` — modeled field for field on
 two real ART groups (`openshift-eng/ocp-build-data` branches `rhosdt-0.163`
-and `openshift-4.19`). Not submitted anywhere, not validated by
-`ocp-build-data-validator`, no build run.
+and `openshift-4.19`). Not submitted anywhere, no build run. Schema-checked,
+though: PyPI's `rh-ocp-build-data-validator` is unusable as-is (hard-pins
+~35 exact 2020-era dependency versions, including `cffi==1.14.0` and
+`pygit2==1.6.*`, that fail to build on a modern system) — pulled the real
+`image_config.schema.json` + supporting schemas from `art-tools` directly
+and ran the same `jsonschema`-based check its `validate()` function does.
+All 40 files pass, 0 errors.
 
 It fits. The build-context question (every Dockerfile here does `COPY
 upstream .` relative to its own component subdirectory, not the repo root)
