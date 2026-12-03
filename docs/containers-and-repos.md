@@ -130,10 +130,25 @@ but against the real Red Hat container catalog
 | `tektoncd-cli-1-24-tkn` | `pipelines-cli-tkn-rhel9` | `pipelines-cli-tkn-rhel9` | published |
 | `serve-tkn-cli-1-24` | `pipelines-serve-tkn-cli-rhel9` | `pipelines-serve-tkn-cli-rhel9` | published |
 
-Note: these images are **not** on public `quay.io` — the `openshift-pipelines`
-org does not exist there (`quay.io/api/v1/organization/openshift-pipelines`
-returns 404). The `image.name:` field in hack's generated `ImageRepository`
-resources is the name within Red Hat's internal Konflux/build registry; the
-customer-facing distribution path is `registry.redhat.io`, reached via the
-release/mirroring pipeline (`ReleasePlanAdmission` resources in
-`.konflux/konflux-release-data/`).
+**Correction:** these images are also public on `quay.io` — confirmed by
+`podman pull`. The org is `quay.io/openshift-pipeline` (**singular**, no
+trailing `s`), not `openshift-pipelines` — the earlier claim that no public
+org existed was checking the wrong name. Verified via the Quay API that all
+five images from the table above are public there:
+
+```
+quay.io/openshift-pipeline/pipelines-cli-tkn-rhel9
+quay.io/openshift-pipeline/pipelines-cache-rhel9
+quay.io/openshift-pipeline/pipelines-rhel9-operator
+quay.io/openshift-pipeline/pipelines-pipelines-as-code-cli-rhel9
+quay.io/openshift-pipeline/pipelines-serve-tkn-cli-rhel9
+```
+
+Konflux also keeps its own pre-release build-output copy, under a different,
+real public org: `quay.io/redhat-user-workloads/tekton-ecosystem-tenant/...`
+(e.g. `tekton-caches-cache-rhel9`). So there are at least two real quay.io
+locations per image — Konflux's own build output
+(`redhat-user-workloads/tekton-ecosystem-tenant`) and the released copy
+(`openshift-pipeline`) — plus `registry.redhat.io/openshift-pipelines/...`
+(plural, confirmed earlier via the Red Hat container catalog) as the
+customer-facing, supported pull path.
