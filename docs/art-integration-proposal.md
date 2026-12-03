@@ -77,21 +77,16 @@ subdirectory-scoped context needed, because it is one upstream project that
 naturally ships several containers from one codebase, not several
 independent projects assembled into one repo.
 
-**This sharpens the osp risk assessment above.** Across all ~87 images in
-these five groups, nothing replicates osp's actual shape — submodule-pinning
-N independently-versioned, independently-released upstream projects into one
+None of these five groups has an exact match for osp's shape —
+submodule-pinning several independently-versioned upstream projects into one
 repo and building each from its pinned subdirectory. The two closest
-mechanisms solve different problems: `content.source.path`
-(`ptp-operator-must-gather`) scopes into one project's *own* subdirectory,
-not a submodule; the shared-repo-multiple-dockerfiles pattern above is one
-project's natural multi-container layout, not an aggregation of separate
-projects. osp's monorepo-via-submodules pattern has no true precedent in
-ART's existing portfolio — stronger than "low precedent," which is what the
-`content.source.pkg_managers: git-submodule` discussion above understated.
-From ART's side, an operator product is not a different workflow from core
-OCP — it is the same workflow under a product-named group instead of a
-`openshift-4.y` group. This is the strongest evidence that migrating
-Pipelines onto this model is a known, repeatable pattern, not a novel one.
+mechanisms solve adjacent problems: `content.source.path`
+(`ptp-operator-must-gather`) scopes into one project's *own* subdirectory;
+the shared-repo-multiple-dockerfiles pattern above is one project's natural
+multi-container layout. From ART's side, an operator product otherwise
+follows the same workflow as core OCP — same tooling, different group name.
+This is the strongest evidence that migrating Pipelines onto this model is a
+known, repeatable pattern.
 
 ## Mapping
 
@@ -152,40 +147,6 @@ way). The one remaining open item is the two bundled-source components
 [git-submodule]` is the plausible fix but has no confirmed production
 precedent. See that directory's README for the full breakdown.
 
-## osp vs. today's per-component repos as the ART migration target
-
-Two different repositories could be the thing `ocp-build-data` points at:
-this one (osp), or the ~19 per-component repos (`p12n-tekton-caches`,
-`openshift-pipelines/operator`, …) hack drives today. They are not equally
-good targets.
-
-| | osp (this repo) | today's per-component repos |
-|---|---|---|
-| `content.source.path` needed | yes, every component | no — repo root is already the build context |
-| Bundled-submodule risk (`tektoncd-cli`, `serve-tkn-cli`) | present | present, identically — not an osp difference (see above) |
-| Per-component `pathChanged()` / build-concurrency scoping | unproven — one merge can touch many components in one repo; osp's own `docs/problems.md` leaves this open | not needed — one repo per component, no scoping required. `config/downstream/repos/serve-tkn-cli.yaml`'s `watched-sources: '"***".pathChanged()'` proves the mechanism works today, but only at whole-repo scope |
-| Production status | pilot — Konflux App access, real builds, sync workflow, operator hooks all still open per this repo's README | in production today |
-
-Two real risks remain specific to osp: the `pathChanged()`/build-concurrency
-question, and building on an unfinished pilot. Both are Tekton/Pipelines-as-code
-internals, not generic ART/doozer unknowns.
-
-**Who is doing the migration changes the answer.** The Pipelines team owns
-Pipelines-as-code — the tool the open `pathChanged()` question is about. They
-can test, patch, or route around it directly. A team without that ownership
-(a non-Tekton platform/release-engineering team taking this on) cannot
-self-serve that risk no matter how well they know doozer.
-
-- **Pipelines team doing this themselves:** targeting osp is reasonable. They
-  already have reasons to finish osp independent of ART
-  (`docs/problems.md` #1–#9), they can resolve the one real open risk
-  themselves, and building `ocp-build-data` config once against osp avoids
-  redoing it later when osp replaces the per-component repos anyway.
-- **A team without Pipelines-as-code ownership doing this:** target today's
-  per-component repos instead. Matches ART's own long-standing one-repo-per-image
-  pattern exactly, introduces no open Tekton-internals question, and doesn't
-  depend on an unfinished pilot.
-
 ## Open questions
 
 - Who owns an `ocp-build-data` group for Pipelines, if one is created — the
@@ -197,5 +158,3 @@ self-serve that risk no matter how well they know doozer.
   tracking (register already-built images in `ocp-build-data` for `elliott`
   to attach to advisories) are different amounts of work — which one is the
   actual goal?
-- Is the team doing this migration the same team that owns Pipelines-as-code?
-  The recommendation above depends on that answer.
