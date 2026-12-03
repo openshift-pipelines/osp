@@ -103,3 +103,37 @@ new to verify.
   vendored via `upstream/` submodule + `head` pointer + `.konflux/patches/`.
 - **Bundled, no single upstream** (2): `tektoncd-cli`, `serve-tkn-cli`. Each
   pulls more than one submodule into one image.
+
+## `tkn-pac` ships in three separate images, not one
+
+`tektoncd-cli` bundles `tkn-pac` from `sources/pac` →
+`openshift-pipelines/pipelines-as-code` (the downstream fork, pinned to
+`release-v0.54.x`). `serve-tkn-cli` also bundles `tkn-pac`, but from
+`sources/pac` → `tektoncd/pipelines-as-code` (the upstream project itself,
+same `release-v0.54.x` tag). Confirmed this is real, not a copy-paste error,
+by checking both repos' `.gitmodules` and Dockerfiles directly:
+`tkn.Dockerfile` (`tektoncd-cli`) does `COPY sources/pac $REMOTE_SOURCE/pac`;
+`serve-tkn-cli.Dockerfile` builds `sources/pac` alongside `sources/cli` and
+`sources/opc` and packages the binaries as tarballs/zips, not a CLI image
+itself. `pipelines-as-code` also ships `tkn-pac` standalone as its own `cli`
+image, independent of either.
+
+Verified all three are genuinely separate, published images — not just from
+`openshift-pipelines/hack`'s generated Konflux `ImageRepository` resources
+(`.konflux/openshift-pipelines/1-24/openshift-pipelines-core/{pipelines-as-code,tektoncd-cli,serve-tkn-cli}/image-*.yaml`),
+but against the real Red Hat container catalog
+(`catalog.redhat.com`/`registry.redhat.io`):
+
+| Konflux component | Quay-style image name | `registry.redhat.io/openshift-pipelines/...` | Catalog status |
+|---|---|---|---|
+| `pipelines-as-code-1-24-cli` | `pipelines-pipelines-as-code-cli-rhel9` | `pipelines-pipelines-as-code-cli-rhel9` | published |
+| `tektoncd-cli-1-24-tkn` | `pipelines-cli-tkn-rhel9` | `pipelines-cli-tkn-rhel9` | published |
+| `serve-tkn-cli-1-24` | `pipelines-serve-tkn-cli-rhel9` | `pipelines-serve-tkn-cli-rhel9` | published |
+
+Note: these images are **not** on public `quay.io` — the `openshift-pipelines`
+org does not exist there (`quay.io/api/v1/organization/openshift-pipelines`
+returns 404). The `image.name:` field in hack's generated `ImageRepository`
+resources is the name within Red Hat's internal Konflux/build registry; the
+customer-facing distribution path is `registry.redhat.io`, reached via the
+release/mirroring pipeline (`ReleasePlanAdmission` resources in
+`.konflux/konflux-release-data/`).
